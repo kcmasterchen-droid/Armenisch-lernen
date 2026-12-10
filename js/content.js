@@ -87,10 +87,10 @@ const PRONUNCIATION = [
     id: 'stops',
     title: 'Drei Arten von p, t, k, ts, tsch',
     text: 'Das Wichtigste der armenischen Aussprache. Jeder dieser Laute hat drei Varianten:<br>' +
-      '<b>1. stimmhaft</b> wie deutsches b, d, g: բ դ գ ձ ջ<br>' +
-      '<b>2. unbehaucht</b> – kurz und hart, ohne Luftstoß (wie im Französischen): պ տ կ ծ ճ<br>' +
-      '<b>3. behaucht</b> – mit Luftstoß, wie deutsches p, t, k: փ թ ք ց չ<br><br>' +
-      '<b>Papier-Test:</b> Halte ein Blatt Papier vor den Mund. Bei պ/տ/կ darf es sich <i>nicht</i> bewegen, bei փ/թ/ք schon. Deutsche sprechen p/t/k automatisch behaucht – die unbehauchte Reihe braucht deshalb am meisten Übung.',
+      '<b>1. stimmhaft</b> wie deutsches b, d, g – Umschrift <b>b d g dz j</b><br>' +
+      '<b>2. unbehaucht</b> – kurz und hart, ohne Luftstoß (wie im Französischen) – Umschrift <b>p t k ts ch</b><br>' +
+      '<b>3. behaucht</b> – mit Luftstoß, wie deutsches p, t, k – Umschrift mit Strich: <b>p\' t\' k\' ts\' ch\'</b><br><br>' +
+      '<b>Papier-Test:</b> Halte ein Blatt Papier vor den Mund. Bei p/t/k (ohne Strich) darf es sich <i>nicht</i> bewegen, bei p\'/t\'/k\' schon. Deutsche sprechen p/t/k automatisch behaucht – die unbehauchte Reihe braucht deshalb am meisten Übung.',
     words: [
       { am: 'կին', de: 'Frau (k, unbehaucht)' },
       { am: 'գին', de: 'Preis (g, stimmhaft)' },
@@ -104,7 +104,7 @@ const PRONUNCIATION = [
   {
     id: 'r',
     title: 'Zwei verschiedene R',
-    text: '<b>ր</b> ist ein einzelner Zungenschlag (wie das „r“ im spanischen „pero“). <b>ռ</b> ist kräftig gerollt (wie im spanischen „perro“). Beide werden mit der Zungenspitze gebildet, nicht im Rachen wie im Deutschen.',
+    text: '<b>r</b> (ր) ist ein einzelner Zungenschlag (wie das „r“ im spanischen „pero“). <b>rr</b> (ռ) ist kräftig gerollt (wie im spanischen „perro“). Beide werden mit der Zungenspitze gebildet, nicht im Rachen wie im Deutschen.',
     words: [
       { am: 'րոպե', de: 'Minute (ր)' },
       { am: 'սեր', de: 'Liebe (ր)' },
@@ -114,8 +114,8 @@ const PRONUNCIATION = [
   },
   {
     id: 'gutturals',
-    title: 'Kehllaute: խ und ղ',
-    text: '<b>խ</b> (kh) klingt wie „ch“ in „Bach“ – stimmlos. <b>ղ</b> (gh) ist die stimmhafte Variante davon, ähnlich dem deutschen Zäpfchen-„r“ in „Rabe“, aber mit deutlicher Reibung.',
+    title: 'Kehllaute: kh und gh',
+    text: '<b>kh</b> (խ) klingt wie „ch“ in „Bach“ – stimmlos. <b>gh</b> (ղ) ist die stimmhafte Variante davon, ähnlich dem deutschen Zäpfchen-„r“ in „Rabe“, aber mit deutlicher Reibung.',
     words: [
       { am: 'խնձոր', de: 'Apfel (խ)' },
       { am: 'ուրախ', de: 'froh (խ)' },
@@ -125,8 +125,8 @@ const PRONUNCIATION = [
   },
   {
     id: 'schwa',
-    title: 'Der unsichtbare Vokal ը',
-    text: 'Der Murmellaut <b>ə</b> (wie in „bitte“) wird oft <i>gesprochen, aber nicht geschrieben</i> – vor allem zwischen Konsonanten am Wortanfang. գրել spricht man „gə-rel“, մտնել „mət-nel“, խնդրեմ „khən-drem“.',
+    title: 'Der versteckte Vokal ə',
+    text: 'Der Murmellaut <b>ə</b> (wie in „bitte“) wird oft <i>gesprochen, aber weder geschrieben noch in der Umschrift gezeigt</i> – vor allem zwischen Konsonanten am Wortanfang. „grel“ spricht man „gə-rel“, „khndrem“ „khən-drem“. Faustregel: Treffen am Wortanfang zwei Konsonanten aufeinander, schiebe ein kurzes ə dazwischen.',
     words: [
       { am: 'գրել', de: 'schreiben – „gərel“' },
       { am: 'խնդրեմ', de: 'bitte (sehr) – „khəndrem“' },
@@ -136,8 +136,8 @@ const PRONUNCIATION = [
   },
   {
     id: 'initial',
-    title: 'Wortanfang: ե = je, ո = wo',
-    text: 'Am Wortanfang wird <b>ե</b> zu „je“ und <b>ո</b> zu „wo“: Երևան = „Jerewan“, որտեղ = „wortegh“. Mitten im Wort sind es einfache Vokale e und o. Für ein „e“ oder „o“ ohne Vorlaut am Anfang gibt es die Buchstaben <b>է</b> und <b>օ</b>.',
+    title: 'Umschrift richtig lesen',
+    text: 'Die Umschrift ist englisch geprägt. Für Deutsche wichtig: <b>y</b> = j (ja), <b>v</b> = w, <b>z</b> = stimmhaftes s (Sonne), <b>s</b> = ss, <b>sh</b> = sch, <b>zh</b> = j wie in „Journal“, <b>ch</b> = tsch, <b>j</b> = dsch, <b>kh</b> = ch wie in „Bach“, <b>gh</b> = Reibe-r, <b>e</b> = offenes e wie in „Bett“, <b>ye</b>/<b>vo</b> am Wortanfang = „je“/„wo“ (Yerevan = Jerewan).',
     words: [
       { am: 'Երևան', de: 'Jerewan' },
       { am: 'երեք', de: 'drei' },
@@ -185,6 +185,11 @@ const LEVELS = [
           { am: 'Լավ եմ, շնորհակալություն', de: 'Mir geht es gut, danke.' },
           { am: 'Ո՞նց ես', de: 'Wie geht’s dir? (ugs.)' },
         ],
+        dialogs: [
+          { q: { am: 'Բարև ձեզ, ինչպե՞ս եք', de: 'Guten Tag, wie geht es Ihnen?' }, a: { am: 'Լավ եմ, շնորհակալություն', de: 'Mir geht es gut, danke.' } },
+          { q: { am: 'Շնորհակալություն', de: 'Danke' }, a: { am: 'Խնդրեմ', de: 'Gern geschehen' } },
+          { q: { am: 'Ներողություն', de: 'Entschuldigung' }, a: { am: 'Ոչինչ', de: 'Macht nichts' } },
+        ],
       },
       {
         id: 'a1-intro',
@@ -217,6 +222,11 @@ const LEVELS = [
           { am: 'Ես մի քիչ հայերեն եմ խոսում', de: 'Ich spreche ein bisschen Armenisch.' },
           { am: 'Կրկնեք, խնդրում եմ', de: 'Wiederholen Sie bitte.' },
           { am: 'Դանդաղ խոսեք, խնդրում եմ', de: 'Sprechen Sie bitte langsam.' },
+        ],
+        dialogs: [
+          { q: { am: 'Անունդ ի՞նչ է', de: 'Wie heißt du?' }, a: { am: 'Իմ անունը Աննա է', de: 'Ich heiße Anna.' } },
+          { q: { am: 'Որտեղի՞ց եք', de: 'Woher kommen Sie?' }, a: { am: 'Ես Գերմանիայից եմ', de: 'Ich komme aus Deutschland.' } },
+          { q: { am: 'Հայերեն խոսո՞ւմ եք', de: 'Sprechen Sie Armenisch?' }, a: { am: 'Ես մի քիչ հայերեն եմ խոսում', de: 'Ich spreche ein bisschen Armenisch.' } },
         ],
       },
       {
@@ -632,4 +642,172 @@ const LEVELS = [
       },
     ],
   },
+];
+
+/* ------------------------------------------------------------------ */
+/* GESPRÄCHS-LEKTIONEN (Schwerpunkt gesprochene Alltagssprache)        */
+/* „ugs.“ = umgangssprachlich, so spricht man im Alltag in Jerewan.    */
+/* dialogs: q = was jemand sagt, a = passende Antwort                  */
+/* ------------------------------------------------------------------ */
+const TALK_LESSONS = [
+  {
+    id: 'talk-survival',
+    title: 'Überlebenssätze fürs Gespräch',
+    intro: 'Mit diesen Sätzen hältst du jedes Gespräch am Laufen – auch wenn du wenig verstehst. Lerne sie zuerst!',
+    tip: 'Fragen erkennt man an der Satzmelodie: Die Stimme geht beim Fragewort hoch.',
+    items: [
+      { am: 'Կներեք', de: 'Entschuldigen Sie (Aufmerksamkeit)' },
+      { am: 'Հասկանում եմ', de: 'Ich verstehe' },
+      { am: 'Չեմ հասկանում', de: 'Ich verstehe nicht' },
+      { am: 'Գիտեմ', de: 'Ich weiß' },
+      { am: 'Չգիտեմ', de: 'Ich weiß nicht' },
+      { am: 'Մի քիչ', de: 'ein bisschen' },
+      { am: 'Էլի մի անգամ', de: 'Noch einmal' },
+      { am: 'Դանդաղ, խնդրում եմ', de: 'Langsam, bitte' },
+      { am: 'Ես դեռ սովորում եմ', de: 'Ich lerne noch' },
+      { am: 'Իսկ դո՞ւ', de: 'Und du?' },
+      { am: 'Իսկ դո՞ւք', de: 'Und Sie?' },
+      { am: 'Լավ', de: 'Gut / Okay' },
+    ],
+    sentences: [
+      { am: 'Սա ի՞նչ է նշանակում', de: 'Was bedeutet das?' },
+      { am: 'Ինչպե՞ս են ասում հայերեն', de: 'Wie sagt man das auf Armenisch?' },
+    ],
+    dialogs: [
+      { q: { am: 'Հայերեն խոսո՞ւմ ես', de: 'Sprichst du Armenisch?' }, a: { am: 'Մի քիչ, ես դեռ սովորում եմ', de: 'Ein bisschen, ich lerne noch.', tr: "Mi k'ich', yes derr sovorum em" } },
+      { q: { am: 'Հասկանո՞ւմ ես', de: 'Verstehst du?' }, a: { am: 'Չէ, դանդաղ խոսիր, խնդրում եմ', de: 'Nein, sprich bitte langsam.' } },
+      { q: { am: 'Սա ի՞նչ է նշանակում', de: 'Was bedeutet das?' }, a: { am: 'Չգիտեմ', de: 'Ich weiß nicht.' } },
+    ],
+  },
+  {
+    id: 'talk-smalltalk',
+    title: 'Small Talk: Wie geht’s, was machst du?',
+    intro: 'Im gesprochenen Armenisch (Jerewan) wird <b>է</b> („e“, „ist“) oft zu <b>ա</b> („a“): „Lav e“ klingt im Alltag wie <b>„Lav a“</b>. Du wirst beides hören – verstehen reicht, sagen darfst du die Lehrbuchform.',
+    tip: '„Inch’ ka?“ ist das lockere „Was geht?“ unter Freunden.',
+    items: [
+      { am: 'Ի՞նչ կա', de: 'Was gibt’s? / Was geht? (ugs.)' },
+      { am: 'Ի՞նչ նորություն', de: 'Was gibt’s Neues?' },
+      { am: 'Լավ եմ', de: 'Mir geht’s gut' },
+      { am: 'Վատ չեմ', de: 'Nicht schlecht' },
+      { am: 'Շատ լավ', de: 'Sehr gut' },
+      { am: 'Հոգնած եմ', de: 'Ich bin müde' },
+      { am: 'Ի՞նչ ես անում', de: 'Was machst du (gerade)?' },
+      { am: 'Ոչ մի բան', de: 'Nichts' },
+      { am: 'Տանն եմ', de: 'Ich bin zu Hause' },
+      { am: 'Ամեն ինչ լավ է', de: 'Alles ist gut' },
+      { am: 'եղանակ', de: 'Wetter' },
+      { am: 'Շոգ է', de: 'Es ist heiß' },
+      { am: 'Անձրև է գալիս', de: 'Es regnet' },
+    ],
+    dialogs: [
+      { q: { am: 'Ո՞նց ես', de: 'Wie geht’s dir?' }, a: { am: 'Լավ եմ, իսկ դո՞ւ', de: 'Gut, und dir?' } },
+      { q: { am: 'Ի՞նչ ես անում', de: 'Was machst du gerade?' }, a: { am: 'Ոչ մի բան, տանն եմ', de: 'Nichts, ich bin zu Hause.' } },
+      { q: { am: 'Ի՞նչ նորություն', de: 'Was gibt’s Neues?' }, a: { am: 'Ամեն ինչ լավ է', de: 'Alles ist gut.' } },
+      { q: { am: 'Ո՞նց է եղանակը', de: 'Wie ist das Wetter?' }, a: { am: 'Շատ շոգ է', de: 'Es ist sehr heiß.' } },
+    ],
+  },
+  {
+    id: 'talk-food-home',
+    title: 'Zu Besuch: Kaffee & Essen',
+    intro: 'Armenische Gastfreundschaft heißt: Man wird immer wieder zum Essen und Trinken aufgefordert. Diese Sätze brauchst du am Tisch.',
+    tip: '„Dzerrk’erid dalar“ (wörtl. „Frische deinen Händen“) ist das schönste Kompliment für die Köchin oder den Koch.',
+    items: [
+      { am: 'Սոված եմ', de: 'Ich habe Hunger' },
+      { am: 'Ծարավ եմ', de: 'Ich habe Durst' },
+      { am: 'Կուշտ եմ', de: 'Ich bin satt' },
+      { am: 'Համով է', de: 'Es schmeckt (lecker)' },
+      { am: 'շաքարով', de: 'mit Zucker' },
+      { am: 'առանց շաքարի', de: 'ohne Zucker' },
+      { am: 'Սուրճ կխմե՞ս', de: 'Möchtest du einen Kaffee?' },
+      { am: 'Էլի կուզե՞ս', de: 'Möchtest du noch mehr? (ugs.)' },
+      { am: 'Ձեռքերիդ դալար', de: 'Ein Kompliment an die Köchin / den Koch' },
+    ],
+    dialogs: [
+      { q: { am: 'Սուրճ կխմե՞ս', de: 'Möchtest du einen Kaffee?' }, a: { am: 'Այո, առանց շաքարի', de: 'Ja, ohne Zucker.' } },
+      { q: { am: 'Էլի կուզե՞ս', de: 'Möchtest du noch mehr?' }, a: { am: 'Չէ, մերսի, կուշտ եմ', de: 'Nein danke, ich bin satt.' } },
+      { q: { am: 'Սոված ե՞ս', de: 'Hast du Hunger?' }, a: { am: 'Հա, շատ սոված եմ', de: 'Ja, ich habe großen Hunger.' } },
+      { q: { am: 'Համո՞վ է', de: 'Schmeckt es?' }, a: { am: 'Շատ համով է, ձեռքերիդ դալար', de: 'Sehr lecker, ein Kompliment an die Köchin!' } },
+    ],
+  },
+  {
+    id: 'talk-kids',
+    title: 'Familie & Kinder im Gespräch',
+    intro: 'Familie ist eines der ersten Themen, über die man in Armenien spricht. Rechne mit Fragen nach Kindern, Partner und Eltern.',
+    tip: '„Sirun“ (hübsch, süß) hörst du ständig über Kinder.',
+    items: [
+      { am: 'Երեխաներ ունե՞ս', de: 'Hast du Kinder?' },
+      { am: 'Մի տղա ունեմ', de: 'Ich habe einen Sohn' },
+      { am: 'Մի աղջիկ ունեմ', de: 'Ich habe eine Tochter' },
+      { am: 'Քանի՞ տարեկան է', de: 'Wie alt ist er/sie?' },
+      { am: 'Ամուսնացա՞ծ ես', de: 'Bist du verheiratet?' },
+      { am: 'մանկապարտեզ', de: 'Kindergarten' },
+      { am: 'խաղալ', de: 'spielen' },
+      { am: 'Շատ սիրուն է', de: 'Er/Sie ist sehr süß' },
+      { am: 'Կարոտել եմ քեզ', de: 'Ich vermisse dich' },
+    ],
+    dialogs: [
+      { q: { am: 'Երեխաներ ունե՞ս', de: 'Hast du Kinder?' }, a: { am: 'Այո, մի տղա ունեմ', de: 'Ja, ich habe einen Sohn.' } },
+      { q: { am: 'Քանի՞ տարեկան է', de: 'Wie alt ist er?' }, a: { am: 'Հինգ տարեկան է', de: 'Er ist fünf.' } },
+      { q: { am: 'Անունն ի՞նչ է', de: 'Wie heißt er/sie?' }, a: { am: 'Անունը Դավիթ է', de: 'Er heißt David.' } },
+    ],
+  },
+  {
+    id: 'talk-plans',
+    title: 'Verabreden & Telefonieren',
+    intro: 'Am Telefon meldet man sich mit <b>„Alo“</b> oder <b>„Lsum em“</b> (wörtl. „Ich höre“). <b>„Ari“</b> (Komm!) und <b>„-enk’“</b> (Lass uns …) machen Vorschläge: khmenk’ = lass uns trinken.',
+    tip: '„Paymanavorvets’ink’“ ist lang: pay·ma·na·vor·vets’·ink’ – Betonung am Ende.',
+    items: [
+      { am: 'Ալո', de: 'Hallo (am Telefon)' },
+      { am: 'Լսում եմ', de: 'Ja, bitte? (am Telefon, wörtl. „Ich höre“)' },
+      { am: 'Ժամանակ ունե՞ս', de: 'Hast du Zeit?' },
+      { am: 'Հիմա զբաղված եմ', de: 'Ich bin gerade beschäftigt' },
+      { am: 'Ազատ եմ', de: 'Ich habe Zeit / bin frei' },
+      { am: 'Արի', de: 'Komm!' },
+      { am: 'Ե՞րբ', de: 'Wann?' },
+      { am: 'Կգա՞ս', de: 'Kommst du?' },
+      { am: 'Զանգիր ինձ', de: 'Ruf mich an' },
+      { am: 'Ես քեզ կզանգեմ', de: 'Ich rufe dich an' },
+      { am: 'Լավ միտք է', de: 'Gute Idee' },
+      { am: 'Պայմանավորվեցինք', de: 'Abgemacht' },
+    ],
+    dialogs: [
+      { q: { am: 'Ժամանակ ունե՞ս', de: 'Hast du Zeit?' }, a: { am: 'Հա, ազատ եմ', de: 'Ja, ich habe Zeit.' } },
+      { q: { am: 'Սուրճ խմե՞նք', de: 'Wollen wir Kaffee trinken?' }, a: { am: 'Լավ միտք է', de: 'Gute Idee.' } },
+      { q: { am: 'Ե՞րբ հանդիպենք', de: 'Wann treffen wir uns?' }, a: { am: 'Վաղը, ժամը հինգին', de: 'Morgen um fünf.' } },
+      { q: { am: 'Կգա՞ս', de: 'Kommst du?' }, a: { am: 'Իհարկե, կգամ', de: 'Natürlich komme ich.' } },
+    ],
+  },
+  {
+    id: 'talk-daily',
+    title: 'Mein Tag: erzählen, was du machst',
+    intro: 'Mit „… em“ sagst du, was du gerade tust (Arbeit, Einkaufen, Kochen). Mit der Vergangenheit auf „-ets’i/-ats’i“ erzählst du, was du gemacht hast.',
+    tip: '„Gortsi em“ (ich bin auf der Arbeit) ist Alltagssprache.',
+    items: [
+      { am: 'առավոտյան', de: 'morgens' },
+      { am: 'երեկոյան', de: 'abends' },
+      { am: 'Գործի եմ', de: 'Ich bin auf der Arbeit (ugs.)' },
+      { am: 'Տուն եմ գնում', de: 'Ich gehe nach Hause' },
+      { am: 'Խանութ եմ գնում', de: 'Ich gehe einkaufen' },
+      { am: 'Ճաշ եմ պատրաստում', de: 'Ich koche' },
+      { am: 'Ի՞նչ արեցիր այսօր', de: 'Was hast du heute gemacht?' },
+      { am: 'Շատ բան', de: 'Viel' },
+    ],
+    dialogs: [
+      { q: { am: 'Որտե՞ղ ես', de: 'Wo bist du?' }, a: { am: 'Գործի եմ', de: 'Ich bin auf der Arbeit.' } },
+      { q: { am: 'Ի՞նչ արեցիր այսօր', de: 'Was hast du heute gemacht?' }, a: { am: 'Աշխատեցի, հետո խանութ գնացի', de: 'Ich habe gearbeitet, dann war ich einkaufen.' } },
+      { q: { am: 'Ի՞նչ ես անում', de: 'Was machst du?' }, a: { am: 'Ճաշ եմ պատրաստում', de: 'Ich koche.' } },
+    ],
+  },
+];
+
+/* Reihenfolge des Kurses: Sprechen zuerst. Die Schrift ist optional (Einstellungen). */
+const STAGES = [
+  { id: 's1', title: 'Stufe 1 – Sofort sprechen', desc: 'Überlebenssätze, Begrüßung, Vorstellen, Small Talk',
+    lessons: ['talk-survival', 'a1-greet', 'a1-intro', 'talk-smalltalk'] },
+  { id: 's2', title: 'Stufe 2 – Alltag', desc: 'Essen & Besuch, Familie, Zahlen, Verabreden, Tagesablauf',
+    lessons: ['talk-food-home', 'a1-food', 'talk-kids', 'a1-family', 'a1-numbers', 'talk-plans', 'a2-time', 'talk-daily'] },
+  { id: 's3', title: 'Stufe 3 – Erzählen', desc: 'Verben, Vergangenheit, Zukunft, Meinung, Gesundheit',
+    lessons: ['a2-verbs', 'a2-past', 'b1-future', 'b1-opinion', 'b1-health'] },
+  { id: 's4', title: 'Stufe 4 – Vertiefen', desc: 'Unterwegs, Beschreiben, Grammatik, Nebensätze, Kultur',
+    lessons: ['a1-city', 'a2-travel', 'a1-adj', 'a2-cases', 'b1-complex', 'b1-culture'] },
 ];

@@ -1,5 +1,5 @@
 'use strict';
-/* global ALPHABET, ALPHA_GROUPS, PRONUNCIATION, LEVELS */
+/* global ALPHABET, ALPHA_GROUPS, PRONUNCIATION, LEVELS, TALK_LESSONS, STAGES */
 
 /* ================================================================== */
 /* Hilfsfunktionen                                                     */
@@ -94,7 +94,7 @@ function breakdown(text) {
 /* Speicher                                                            */
 /* ================================================================== */
 const STORE_KEY = 'armenisch-lernen-v1';
-const DEFAULTS = { settings: { goal: 15, rate: 0.85, voiceURI: '', refMode: false }, srs: {}, days: {} };
+const DEFAULTS = { settings: { goal: 15, rate: 0.85, voiceURI: '', refMode: false, scriptMode: 'off' }, srs: {}, days: {} };
 function load() {
   try {
     const raw = JSON.parse(localStorage.getItem(STORE_KEY));
@@ -129,7 +129,8 @@ const LETTER = Object.fromEntries(ALPHABET.map((l) => [l.up, l]));
     });
     LESSONS.push({ id, level: 'alpha', title: `Buchstaben ${gi + 1}: ${grp.join(' ')}`, keys, letters: grp });
   });
-  LEVELS.forEach((lv) => lv.lessons.forEach((ls) => {
+  const pool = Object.fromEntries([...LEVELS.flatMap((lv) => lv.lessons), ...TALK_LESSONS].map((l) => [l.id, l]));
+  STAGES.forEach((st) => st.lessons.map((id) => pool[id]).forEach((ls) => {
     const keys = [];
     const add = (it, kind) => {
       const k = `${ls.id}|${it.am}`;
@@ -138,10 +139,20 @@ const LETTER = Object.fromEntries(ALPHABET.map((l) => [l.up, l]));
     };
     (ls.items || []).forEach((it) => add(it, 'word'));
     (ls.sentences || []).forEach((it) => add(it, it.am.trim().split(/\s+/).length >= 3 ? 'sentence' : 'word'));
-    LESSONS.push({ ...ls, level: lv.id, keys });
+    (ls.dialogs || []).forEach((d) => {
+      const k = `${ls.id}|${d.q.am}→${d.a.am}`;
+      ITEMS.set(k, { key: k, kind: 'dialog', am: d.a.am, de: d.a.de, tr: d.a.tr || translit(d.a.am), audio: d.a.am, lesson: ls.id,
+        q: { am: d.q.am, de: d.q.de, tr: d.q.tr || translit(d.q.am) } });
+      keys.push(k);
+    });
+    LESSONS.push({ ...ls, level: st.id, keys });
   }));
 })();
 const lessonById = (id) => LESSONS.find((l) => l.id === id);
+const scriptOn = () => S.settings.scriptMode !== 'off';
+const learnScript = () => S.settings.scriptMode === 'learn';
+const isScriptItem = (k) => k.startsWith('L|') || k.startsWith('R|');
+const activeLessons = () => LESSONS.filter((l) => l.level !== 'alpha' || learnScript());
 
 /* ================================================================== */
 /* Spaced Repetition (Leitner)                                         */
@@ -161,7 +172,7 @@ function lessonProgress(ls) {
   const seen = ls.keys.filter((k) => !isNew(k)).length;
   return { seen, total: ls.keys.length, pct: Math.round((seen / ls.keys.length) * 100) };
 }
-const nextLesson = () => LESSONS.find((l) => l.keys.some(isNew));
+const nextLesson = () => activeLessons().find((l) => l.keys.some(isNew));
 
 /* ================================================================== */
 /* Audio: eigene Aufnahmen > Audiodateien > Geräte-Stimme              */
@@ -318,7 +329,8 @@ function streak() {
 /* Übungs-Generator                                                    */
 /* ================================================================== */
 function distractors(item, field, n = 3) {
-  const same = (it) => it.kind === item.kind || (item.kind !== 'letter' && it.kind !== 'letter');
+  const same = (it) => item.kind === 'dialog' ? ['dialog', 'sentence'].includes(it.kind)
+    : it.kind === item.kind || (!['letter', 'read'].includes(item.kind) && !['letter', 'read', 'dialog'].includes(it.kind));
   const pools = [
     lessonById(item.lesson).keys.map((k) => ITEMS.get(k)),
     LESSONS.filter((l) => l.level === lessonById(item.lesson).level).flatMap((l) => l.keys.map((k) => ITEMS.get(k))),
@@ -342,8 +354,9 @@ function exerciseTypes(item) {
   switch (item.kind) {
     case 'letter': return ['letter-sound', 'sound-letter'];
     case 'read': return ['read', 'am-de'];
-    case 'sentence': return ['build', 'am-de', ...(audioAvailable(item.audio) ? ['listen'] : [])];
-    default: return ['am-de', 'de-am', ...(audioAvailable(item.audio) ? ['listen'] : [])];
+    case 'dialog': return ['dialog', 'dialog-say'];
+    case 'sentence': return ['build', 'de-say', 'tr-de', ...(audioAvailable(item.audio) ? ['listen'] : [])];
+    default: return ['tr-de', 'de-say', 'de-tr', ...(audioAvailable(item.audio) ? ['listen'] : [])];
   }
 }
 const ex = (type, key) => ({ type, key });
@@ -360,15 +373,15 @@ function newItemExercises(keys) {
     const it = ITEMS.get(k);
     const t = exerciseTypes(it);
     q.push(ex(t[1] || t[0], k));
-    if (it.kind !== 'letter' && i % 3 === 0) q.push(ex('speak', k));
+    if (!['letter', 'read'].includes(it.kind) && i % 4 === 0) q.push(ex('speak', k));
   });
   return q;
 }
-const reviewExercise = (k) => { const it = ITEMS.get(k); return ex(Math.random() < 0.15 && it.kind !== 'letter' ? 'speak' : pick(exerciseTypes(it)), k); };
+const reviewExercise = (k) => { const it = ITEMS.get(k); return ex(Math.random() < 0.1 && !['letter', 'read'].includes(it.kind) ? 'speak' : pick(exerciseTypes(it)), k); };
 
 function dueKeys() {
   const today = dayStr();
-  return Object.keys(S.srs).filter((k) => ITEMS.has(k) && S.srs[k].due <= today).sort((a, b) => S.srs[a].due.localeCompare(S.srs[b].due));
+  return Object.keys(S.srs).filter((k) => ITEMS.has(k) && S.srs[k].due <= today && (learnScript() || !isScriptItem(k))).sort((a, b) => S.srs[a].due.localeCompare(S.srs[b].due));
 }
 
 function buildDaily() {
@@ -377,10 +390,10 @@ function buildDaily() {
   const reviews = dueKeys().slice(0, Math.round(target * 0.6)).map(reviewExercise);
   // ~3,3 Übungen pro neuem Lernobjekt; Rest der Zielzeit mit Neuem füllen
   const newCount = Math.max(3, Math.min(10, Math.round((target - reviews.length) / 3.3)));
-  const fresh = LESSONS.flatMap((ls) => ls.keys.filter(isNew)).slice(0, newCount);
+  const fresh = activeLessons().flatMap((ls) => ls.keys.filter(isNew)).slice(0, newCount);
   const q = fresh.length ? newItemExercises(fresh) : [];
   if (!q.length && !reviews.length) {
-    const learned = Object.keys(S.srs).filter((k) => ITEMS.has(k));
+    const learned = Object.keys(S.srs).filter((k) => ITEMS.has(k) && (learnScript() || !isScriptItem(k)));
     return shuffle(learned).slice(0, target).map(reviewExercise);
   }
   // Wiederholungen zuerst (aufwärmen), dann Neues, Rest gemischt
@@ -434,6 +447,8 @@ function nextEx() {
 /* ================================================================== */
 /* UI-Bausteine                                                        */
 /* ================================================================== */
+// Hauptanzeige eines armenischen Textes: Umschrift groß, Schrift nur wenn eingeschaltet
+const sayHtml = (o, size = 'huge') => `<div class="say ${size}">${esc(o.tr)}</div>${scriptOn() ? `<div class="am-sub" lang="hy">${esc(o.am)}</div>` : ''}`;
 const playBtns = (text, big = false) => `
   <button class="btn-icon ${big ? 'big' : ''}" data-act="play" data-text="${esc(text)}" aria-label="Anhören">🔊</button>
   <button class="btn-icon ${big ? 'big' : ''}" data-act="play" data-slow="1" data-text="${esc(text)}" aria-label="Langsam anhören">🐢</button>`;
@@ -529,11 +544,11 @@ async function onRecorded(b, blob, act, text) {
 /* Ansichten                                                           */
 /* ================================================================== */
 const app = () => $('#app');
-const levelTitle = (id) => id === 'alpha' ? 'Alphabet' : LEVELS.find((l) => l.id === id).title;
+const levelTitle = (id) => id === 'alpha' ? 'Schrift' : STAGES.find((l) => l.id === id).title;
 
 function voiceBanner() {
   if (hasArmenianVoice() || refKeys.size || Object.keys(manifest).length) return '';
-  return `<a class="card warn" href="#/settings">⚠️ <b>Keine armenische Stimme gefunden.</b> Audio fehlt noch – tippe hier für Lösungen (Stimme installieren oder Muttersprachler-Aufnahmen).</a>`;
+  return `<a class="card warn" href="#/settings">⚠️ <b>Keine armenische Stimme gefunden.</b> Fürs Sprechenlernen ist Ton entscheidend – tippe hier: Stimme installieren oder Muttersprachler-Aufnahmen einrichten.</a>`;
 }
 
 function viewHome() {
@@ -546,7 +561,7 @@ function viewHome() {
   return `
   <header class="hero">
     <div>
-      <h1 lang="hy">Բարև!</h1>
+      <h1>${scriptOn() ? '<span lang="hy">Բարև!</span>' : 'Barev!'}</h1>
       <p class="muted">Ostarmenisch · ${S.settings.goal} Min. pro Tag</p>
     </div>
     <div class="streak" title="Tage in Folge mit erreichtem Ziel">🔥 ${streak()}</div>
@@ -573,7 +588,7 @@ function viewHome() {
 }
 
 function viewCourse() {
-  const groups = [{ id: 'alpha', title: 'Alphabet', desc: '38 Buchstaben lesen und aussprechen' }, ...LEVELS];
+  const groups = [...STAGES, { id: 'alpha', title: 'Schrift (optional)', desc: learnScript() ? '38 Buchstaben lesen und aussprechen' : 'Wird im Tagestraining übersprungen. Einschalten unter „Mehr → Armenische Schrift“.' }];
   const nl = nextLesson();
   return `<h1>Kurs</h1>${groups.map((g) => `
     <h2>${esc(g.title)}</h2><p class="muted small">${esc(g.desc)}</p>
@@ -590,7 +605,7 @@ function itemRow(it) {
   const dot = !st ? 'new' : st.box >= 3 ? 'strong' : 'learning';
   return `<div class="row" data-text="${esc(it.audio)}">
     <span class="dot ${dot}"></span>
-    <div class="grow"><div class="am" lang="hy">${esc(it.am)}</div><div class="small muted">${esc(it.tr)} · ${esc(it.de)}</div></div>
+    <div class="grow">${it.q ? `<div class="small muted">„${esc(it.q.tr)}“ – ${esc(it.q.de)} →</div>` : ''}<div class="say-row">${esc(it.tr)}</div><div class="small muted">${scriptOn() ? `<span lang="hy">${esc(it.am)}</span> · ` : ''}${esc(it.de)}</div></div>
     ${playBtns(it.audio)}
     ${S.settings.refMode ? refRecorderHtml(it.audio) : ''}
   </div>`;
@@ -645,14 +660,14 @@ function viewPron(id) {
   if (!id) {
     return `<h1>Aussprache</h1>
     <p class="muted small">So gehst du vor: anhören → nachsprechen und aufnehmen → mit „⇄ Vergleich“ Original und eigene Aufnahme direkt nacheinander hören.</p>
-    ${PRONUNCIATION.map((p) => `<a class="card link" href="#/pron/${p.id}"><b>${esc(p.title)}</b> <span class="muted">→</span></a>`).join('')}`;
+    ${[...PRONUNCIATION].sort((a, b) => (b.id === 'initial') - (a.id === 'initial')).map((p) => `<a class="card link" href="#/pron/${p.id}"><b>${esc(p.title)}</b> <span class="muted">→</span></a>`).join('')}`;
   }
   const p = PRONUNCIATION.find((x) => x.id === id);
   return `<a class="back" href="#/pron">← Aussprache</a><h1>${esc(p.title)}</h1>
   <div class="card">${p.text}</div>
   <button class="btn primary wide" data-go="pron" data-id="${p.id}">▶ Nachsprechen üben</button>
   <div class="list">${p.words.map((w) => `<div class="row" data-text="${esc(w.am)}">
-    <div class="grow"><div class="am" lang="hy">${esc(w.am)}</div><div class="small muted">${esc(translit(w.am))} · ${esc(w.de)}</div></div>
+    <div class="grow"><div class="say-row">${esc(translit(w.am))}</div><div class="small muted">${scriptOn() ? `<span lang="hy">${esc(w.am)}</span> · ` : ''}${esc(w.de)}</div></div>
     ${playBtns(w.am)}${S.settings.refMode ? refRecorderHtml(w.am) : ''}</div>`).join('')}</div>`;
 }
 
@@ -662,6 +677,11 @@ function viewSettings() {
   <section class="card">
     <h3>Tagesziel</h3>
     <div class="seg">${[10, 15, 20].map((g) => `<button class="${S.settings.goal === g ? 'on' : ''}" data-goal="${g}">${g} Min.</button>`).join('')}</div>
+  </section>
+  <section class="card">
+    <h3>Armenische Schrift</h3>
+    <div class="seg">${[['off', 'Aus'], ['show', 'Anzeigen'], ['learn', 'Lernen']].map(([v, l]) => `<button class="${S.settings.scriptMode === v ? 'on' : ''}" data-script="${v}">${l}</button>`).join('')}</div>
+    <p class="small muted">Aus: nur Umschrift (Sprechen zuerst). Anzeigen: Schrift klein unter der Umschrift. Lernen: zusätzlich die Alphabet-Lektionen im Tagestraining.</p>
   </section>
   <section class="card">
     <h3>Stimme & Audio</h3>
@@ -700,7 +720,7 @@ function viewSettings() {
   </section>
   <section class="card small">
     <h3>Über die Inhalte</h3>
-    <p>Die Kursinhalte (Ostarmenisch, Alphabet bis B1) wurden mit KI erstellt und sollten <b>muttersprachlich geprüft</b> werden. Korrekturen erfolgen zentral in <code>js/content.js</code>.</p>
+    <p>Die Kursinhalte (Ostarmenisch, gesprochene Alltagssprache bis ca. B1) wurden mit KI erstellt und sollten <b>muttersprachlich geprüft</b> werden. Korrekturen erfolgen zentral in <code>js/content.js</code>.</p>
     <p class="muted">Die Umschrift ist eine Lesehilfe: ' = behaucht (t' = deutsches t), ohne ' = unbehaucht, kh = ch wie in „Bach“, gh = Reibe-r, zh = j wie in „Journal“, j = dsch, ə = Murmel-e.</p>
   </section>`;
 }
@@ -733,7 +753,7 @@ function renderSession() {
     <div id="ex" class="ex"></div>
     <div id="fb" class="fb"></div>`;
   const box = $('#ex');
-  const R = EX[e.type] || EX['am-de'];
+  const R = EX[e.type] || EX['tr-de'];
   R(box, it, e);
 }
 
@@ -743,11 +763,26 @@ function feedback(ok, it, extra = '') {
   fb.className = `fb show ${ok ? 'ok' : 'bad'}`;
   fb.innerHTML = `<div class="fb-in">
     <div><b>${ok ? 'Richtig!' : 'Nicht ganz.'}</b> ${extra}</div>
-    <div class="row-inline"><span class="am" lang="hy">${esc(it.am)}</span> ${playBtns(it.audio)}</div>
-    <div class="small">${esc(it.tr)} · ${esc(it.de)}</div>
+    <div class="row-inline"><span class="say-row">${esc(it.tr)}</span> ${playBtns(it.audio)}</div>
+    <div class="small">${scriptOn() ? `<span lang="hy">${esc(it.am)}</span> · ` : ''}${esc(it.de)}</div>
     <button class="btn primary wide" id="next">Weiter</button></div>`;
   $('#next').onclick = nextEx;
   if (it.kind !== 'letter' && audioAvailable(it.audio)) play(it.audio);
+}
+
+// Selbsteinschätzung nach dem Aufdecken (aktives Sprechen)
+function revealAndRate(box, it, extraTop = '') {
+  const btn = $('#reveal', box);
+  btn.onclick = () => {
+    btn.remove();
+    $('#solution', box).innerHTML = `${extraTop}<div class="card center">${sayHtml(it)}<div class="row-inline center">${playBtns(it.audio, true)}</div>
+      ${scriptOn() ? breakdownHtml(it.am) : ''}</div>
+      <p class="small muted center">Hattest du es (ungefähr) richtig gesagt?</p>
+      <div class="row-inline two"><button class="btn ghost" id="no">❌ Nein</button><button class="btn primary" id="yes">✅ Ja</button></div>`;
+    $('#yes').onclick = () => { answer(true); nextEx(); };
+    $('#no').onclick = () => { answer(false); nextEx(); };
+    if (audioAvailable(it.audio)) play(it.audio);
+  };
 }
 
 function mcQuestion(box, prompt, options, correct, it, optLang) {
@@ -766,13 +801,13 @@ function mcQuestion(box, prompt, options, correct, it, optLang) {
 const EX = {
   intro(box, it) {
     const isL = it.kind === 'letter';
-    box.innerHTML = `<p class="label">Neu ${isL ? '· Buchstabe' : ''}</p>
+    box.innerHTML = `<p class="label">Neu ${isL ? '· Buchstabe' : it.kind === 'dialog' ? '· Dialog' : ''}</p>
+      ${it.q ? `<div class="card bubble"><span class="small muted">Jemand sagt:</span><div class="say big">${esc(it.q.tr)}</div>${scriptOn() ? `<div class="am-sub" lang="hy">${esc(it.q.am)}</div>` : ''}<div class="small muted">${esc(it.q.de)}</div>${playBtns(it.q.am)}</div><span class="small muted">Du antwortest:</span>` : ''}
       <div class="card center">
-        <div class="${isL ? 'giant' : 'am huge'}" lang="hy">${esc(it.am)}</div>
-        <div class="tr">${esc(it.tr)}${isL ? ` <span class="muted">[${esc(it.letter.ipa)}]</span>` : ''}</div>
+        ${isL ? `<div class="giant" lang="hy">${esc(it.am)}</div><div class="tr">${esc(it.tr)} <span class="muted">[${esc(it.letter.ipa)}]</span></div>` : sayHtml(it)}
         <div class="de">${esc(it.de)}</div>
         <div class="row-inline center">${playBtns(it.audio, true)}</div>
-        ${isL ? `<div class="small muted">Beispiel: <span lang="hy">${esc(it.letter.ex.am)}</span> (${esc(translit(it.letter.ex.am))}) – ${esc(it.letter.ex.de)} ${playBtns(it.letter.ex.am)}</div>` : breakdownHtml(it.am)}
+        ${isL ? `<div class="small muted">Beispiel: <span lang="hy">${esc(it.letter.ex.am)}</span> (${esc(translit(it.letter.ex.am))}) – ${esc(it.letter.ex.de)} ${playBtns(it.letter.ex.am)}</div>` : scriptOn() ? breakdownHtml(it.am) : ''}
         ${it.note ? `<p class="small">${esc(it.note)}</p>` : ''}
       </div>
       ${isL ? '' : recorderHtml(it.audio)}
@@ -780,17 +815,43 @@ const EX = {
     $('#next').onclick = () => { answer(true); nextEx(); };
     if (audioAvailable(it.audio)) setTimeout(() => play(it.audio), 250);
   },
-  'am-de'(box, it) {
-    mcQuestion(box, `<p class="label">Was bedeutet das?</p><div class="prompt"><span class="am huge" lang="hy">${esc(it.am)}</span><div class="row-inline center">${playBtns(it.audio)}</div></div>`,
+  'tr-de'(box, it) {
+    mcQuestion(box, `<p class="label">Was bedeutet das?</p><div class="prompt">${sayHtml(it)}<div class="row-inline center">${playBtns(it.audio)}</div></div>`,
       distractors(it, 'de'), it.de, it);
+    if (audioAvailable(it.audio)) setTimeout(() => play(it.audio), 250);
   },
-  'de-am'(box, it) {
+  'de-tr'(box, it) {
     mcQuestion(box, `<p class="label">Wie sagt man auf Armenisch?</p><div class="prompt"><span class="de big">${esc(it.de)}</span></div>`,
-      distractors(it, 'am'), it.am, it, 'hy');
+      distractors(it, 'tr'), it.tr, it);
+  },
+  'de-say'(box, it) {
+    box.innerHTML = `<p class="label">Sag es laut auf Armenisch</p>
+      <div class="prompt"><span class="de big">${esc(it.de)}</span></div>
+      <p class="small muted center">Erst laut sprechen, dann aufdecken.</p>
+      <button class="btn primary wide" id="reveal">Lösung zeigen</button>
+      <div id="solution"></div>`;
+    revealAndRate(box, it);
+  },
+  dialog(box, it) {
+    mcQuestion(box, `<p class="label">Was antwortest du?</p>
+      <div class="card bubble"><span class="small muted">Jemand sagt:</span>${sayHtml(it.q, 'big')}<div class="row-inline">${playBtns(it.q.am)}</div>
+      <details class="small"><summary>Übersetzung</summary>${esc(it.q.de)}</details></div>`,
+      distractors(it, 'tr'), it.tr, it);
+    if (audioAvailable(it.q.am)) setTimeout(() => play(it.q.am), 250);
+  },
+  'dialog-say'(box, it) {
+    box.innerHTML = `<p class="label">Antworte laut</p>
+      <div class="card bubble"><span class="small muted">Jemand sagt:</span>${sayHtml(it.q, 'big')}<div class="row-inline">${playBtns(it.q.am)}</div>
+      <div class="small muted">${esc(it.q.de)}</div></div>
+      <p class="center">Deine Antwort: <b>${esc(it.de)}</b></p>
+      <button class="btn primary wide" id="reveal">Lösung zeigen</button>
+      <div id="solution"></div>`;
+    revealAndRate(box, it);
+    if (audioAvailable(it.q.am)) setTimeout(() => play(it.q.am), 250);
   },
   listen(box, it) {
     mcQuestion(box, `<p class="label">Was hörst du?</p><div class="prompt"><div class="row-inline center">${playBtns(it.audio, true)}</div></div>`,
-      distractors(it, 'am'), it.am, it, 'hy');
+      distractors(it, 'de'), it.de, it);
     setTimeout(() => play(it.audio), 250);
   },
   read(box, it) {
@@ -806,13 +867,13 @@ const EX = {
       distractors(it, 'am'), it.am, it, 'hy');
   },
   build(box, it) {
-    const words = it.am.split(/\s+/);
+    const words = it.tr.split(/\s+/);
     let chosen = [];
     const draw = () => {
       box.innerHTML = `<p class="label">Bilde den Satz</p>
         <div class="prompt"><span class="de big">${esc(it.de)}</span></div>
-        <div class="answer-line" lang="hy">${chosen.map((i, n) => `<button class="tile in" data-n="${n}">${esc(words[i])}</button>`).join('') || '<span class="muted small">Tippe die Wörter in der richtigen Reihenfolge</span>'}</div>
-        <div class="tiles" lang="hy">${order.map((i) => `<button class="tile" data-i="${i}" ${chosen.includes(i) ? 'disabled' : ''}>${esc(words[i])}</button>`).join('')}</div>
+        <div class="answer-line">${chosen.map((i, n) => `<button class="tile in" data-n="${n}">${esc(words[i])}</button>`).join('') || '<span class="muted small">Tippe die Wörter in der richtigen Reihenfolge</span>'}</div>
+        <div class="tiles">${order.map((i) => `<button class="tile" data-i="${i}" ${chosen.includes(i) ? 'disabled' : ''}>${esc(words[i])}</button>`).join('')}</div>
         <button class="btn primary wide" id="check" ${chosen.length === words.length ? '' : 'disabled'}>Prüfen</button>`;
       $$('.tile[data-i]', box).forEach((b) => b.onclick = () => { chosen.push(+b.dataset.i); draw(); });
       $$('.tile[data-n]', box).forEach((b) => b.onclick = () => { if (!box.dataset.answered) { chosen.splice(+b.dataset.n, 1); draw(); } });
@@ -832,12 +893,11 @@ const EX = {
     const avail = audioAvailable(it.audio);
     box.innerHTML = `<p class="label">Aussprache: hören & nachsprechen</p>
       <div class="card center">
-        <div class="am huge" lang="hy">${esc(it.am)}</div>
-        <div class="tr">${esc(it.tr)}</div>
+        ${sayHtml(it)}
         <div class="de">${esc(it.de)}</div>
         <div class="row-inline center">${playBtns(it.audio, true)}</div>
-        ${avail ? '' : '<p class="small warn-t">Keine Referenz-Audio verfügbar – orientiere dich an der Laut-für-Laut-Hilfe.</p>'}
-        ${breakdownHtml(it.am)}
+        ${avail ? '' : '<p class="small warn-t">Kein Audio verfügbar – orientiere dich an der Umschrift (Lesehilfe unter „Aussprache“).</p>'}
+        ${scriptOn() ? breakdownHtml(it.am) : ''}
       </div>
       ${recorderHtml(it.audio)}
       <p class="small muted center">Wie klang es im Vergleich?</p>
@@ -884,6 +944,7 @@ const readFileText = (f) => new Promise((res) => { const r = new FileReader(); r
 
 function bindSettings() {
   $$('[data-goal]').forEach((b) => b.onclick = () => { S.settings.goal = +b.dataset.goal; save(); route(); });
+  $$('[data-script]').forEach((b) => b.onclick = () => { S.settings.scriptMode = b.dataset.script; save(); route(); });
   $('#voiceSel').onchange = (e) => { S.settings.voiceURI = e.target.value; save(); pickVoice(); route(); };
   $('#rate').oninput = (e) => { S.settings.rate = +e.target.value; $('#rateV').textContent = S.settings.rate.toFixed(2); save(); };
   $('#refMode').onchange = (e) => { S.settings.refMode = e.target.checked; save(); toast(e.target.checked ? 'Referenz-Modus an: In Lektionen kann jetzt aufgenommen werden.' : 'Referenz-Modus aus'); };

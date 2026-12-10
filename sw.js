@@ -1,5 +1,5 @@
 // Offline-Cache. Bei Inhaltsänderungen VERSION erhöhen.
-const VERSION = 'v1';
+const VERSION = 'v2';
 const CACHE = `armenisch-${VERSION}`;
 const ASSETS = ['./', 'index.html', 'css/style.css', 'js/content.js', 'js/app.js', 'manifest.webmanifest',
   'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'audio/manifest.json'];

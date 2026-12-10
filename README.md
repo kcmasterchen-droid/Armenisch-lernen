@@ -2,19 +2,27 @@
 
 Eine Web-App (PWA) zum Lernen von **Ostarmenisch**, gedacht für 10–20 Minuten am Tag. Sie lässt sich auf iPhone und Android wie eine normale App installieren und funktioniert offline.
 
+## Lernkonzept: Sprechen zuerst
+
+Ziel ist, so schnell wie möglich an Alltagsgesprächen teilzunehmen. Die Schrift kommt erst später, wenn du sie brauchst.
+
+- **Umschrift im Vordergrund:** Statt armenischer Schrift siehst du eine Umschrift wie „Barev“. Die Schrift lässt sich unter Mehr → Armenische Schrift auf „Anzeigen“ oder „Lernen“ stellen.
+- **Aktives Sprechen:** Du siehst den deutschen Satz, sagst ihn laut auf Armenisch, deckst die Lösung auf und bewertest dich selbst.
+- **Dialoge:** Du hörst, was jemand sagt, und wählst oder sprichst eine passende Antwort.
+- **Umgangssprache:** Formen wie „ha/che“ oder „Inch' ka?“ sind enthalten und mit „ugs.“ gekennzeichnet.
+
 ## Inhalte
 
 | Stufe | Lektionen | Themen |
 |---|---|---|
-| Alphabet | 6 | alle 38 Buchstaben + և, mit Laut, IPA, Aussprachehinweis, Beispielwort |
-| A1 | 7 | Begrüßung, Vorstellen, Zahlen, Familie, Essen, Farben/Adjektive, Stadt |
-| A2 | 5 | Präsens, Zeit/Wochentage, Vergangenheit, Plural & Fälle, Reisen |
-| B1 | 5 | Zukunft, Meinung/Modalverben, Gesundheit, Nebensätze/Konditional, Kultur |
-| Aussprache | 6 Module | Betonung, 3 Reihen p/t/k, zwei R, խ/ղ, der stumme Vokal ը, ե/ո am Wortanfang |
+| 1 – Sofort sprechen | 4 | Überlebenssätze, Begrüßung, Vorstellen, Small Talk |
+| 2 – Alltag | 8 | Zu Besuch (Kaffee & Essen), Essen & Trinken, Familie & Kinder, Zahlen, Verabreden & Telefonieren, Zeit, Tagesablauf |
+| 3 – Erzählen | 5 | Präsens, Vergangenheit, Zukunft, Meinung, Gesundheit |
+| 4 – Vertiefen | 6 | Stadt, Reisen, Adjektive, Plural & Fälle, Nebensätze, Kultur |
+| Schrift (optional) | 6 | alle 38 Buchstaben + և |
+| Aussprache | 6 Module | Umschrift lesen, Betonung, p/t/k-Reihen, zwei R, kh/gh, versteckter Vokal ə |
 
-Insgesamt sind es rund 370 Lernobjekte: Buchstaben, Wörter und Sätze.
-
-**Ehrliche Einordnung:** Das reicht bis ungefähr Anfang B1, nicht für ein vollständiges B1 oder B2. Die Inhalte liegen zentral in [`js/content.js`](js/content.js) und lassen sich dort leicht erweitern.
+Insgesamt sind es rund 460 Lernobjekte, davon 27 Dialoge.
 
 ## Funktionen
 
@@ -62,6 +70,7 @@ Alle Inhalte stehen in **`js/content.js`**:
 - `am`: armenischer Text
 - `de`: deutsche Bedeutung
 - `tr`: Umschrift, optional
+- `dialogs`: Frage (`q`) und passende Antwort (`a`)
 
 Die Umschrift wird automatisch erzeugt (`translit()` in `js/app.js`). `tr` nur setzen, wenn die automatische Umschrift falsch ist.
 
